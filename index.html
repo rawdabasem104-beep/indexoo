@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>حلويات روضة — Donuts & Sweets</title>
+<link href="https://i.pinimg.com/736x/a5/68/3b/a5683bfcbe4eb00dc67d21e2e98426d8.jpg" rel="stylesheet">
+<style>
+  :root{
+    --pink1:#ff4d6d;
+    --pink2:#ff7a9a;
+    --accent:#ff1493;
+    --muted:#6b6b6b;
+    --glass: rgba(255,255,255,0.94);
+    --card-radius:16px;
+    --maxW:1200px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Cairo',sans-serif;background:#fff;scroll-behavior:smooth}
+  /* background image (donut shop) */
+  body{
+    background-image: url('https://i.pinimg.com/736x/15/9b/d4/159bd44c7b32f47a22b0881f434caa30.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color:#222;
+  }
+  /* overlay for readability */
+  .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.95));z-index:0;pointer-events:none}
+
+  header{
+    position:sticky;top:0;z-index:2000;background:linear-gradient(90deg,var(--pink1),var(--pink2));
+    color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(255,77,109,0.12)
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:56px;height:56px;border-radius:12px;background-image:url('https://i.pinimg.com/1200x/4b/7d/71/4b7d71f97c552772a2bc930cf0eb1c8f.jpg');background-size:cover}
+  nav.top{display:flex;gap:10px;flex-wrap:wrap}
+  nav.top a{color:white;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:700;background:rgba(255,255,255,0.06)}
+  nav.top a:hover{background:rgba(255,255,255,0.14);transform:translateY(-2px)}
+
+  .container{max-width:var(--maxW);margin:28px auto;padding:0 16px;position:relative;z-index:10}
+
+  /* cards */
+  section.card{background:var(--glass);border-radius:var(--card-radius);padding:28px;margin-bottom:24px;box-shadow:0 14px 50px rgba(0,0,0,0.08);opacity:0;transform:translateY(20px);transition:all .7s cubic-bezier(.2,.9,.2,1)}
+  section.card.visible{opacity:1;transform:none}
+
+  .hero{display:flex;gap:24px;align-items:center;justify-content:space-between}
+  .hero-left h2{margin:0;color:var(--pink1);font-size:28px}
+  .muted{color:var(--muted)}
+  .cta{background:linear-gradient(90deg,var(--pink1),var(--pink2));border:none;color:white;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 30px rgba(255,77,109,0.12)}
+
+  /* offers */
+  .offers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .offer{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.06)}
+  .offer img{width:100%;height:200px;object-fit:cover;display:block}
+  .discount-badge{position:absolute;left:12px;top:12px;background:var(--accent);color:white;padding:6px 8px;border-radius:10px;font-weight:800}
+
+  /* grids */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:8px}
+  .product{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,0.06);display:flex;flex-direction:column;transition:transform .18s}
+  .product:hover{transform:translateY(-6px)}
+  .product img{width:100%;height:180px;object-fit:cover}
+  .product-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .product h3{margin:0;font-size:16px}
+  .price{font-weight:900;color:var(--pink2)}
+
+  /* reviews */
+  .reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .review{background:#fff0f8;border-radius:12px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,0.04);text-align:right}
+
+  /* forms */
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+  @media(max-width:780px){form .row{grid-template-columns:1fr}}
+  input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid #eee}
+
+  /* floating cart */
+  .cart-btn{position:fixed;bottom:20px;right:20px;background:linear-gradient(90deg,var(--pink1),var(--pink2));color:white;padding:12px 18px;border-radius:999px;border:none;cursor:pointer;z-index:2200;box-shadow:0 12px 30px rgba(255,77,109,0.18)}
+  .cart-count{background:#fff;color:var(--pink1);padding:2px 8px;border-radius:20px;font-weight:800;margin-left:8px}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:3000}
+  .cart-modal{width:95%;max-width:720px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+  .cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #f4f4f4}
+  .cart-row img{width:64px;height:64px;object-fit:cover;border-radius:8px;margin-left:8px}
+  .qty-controls{display:flex;gap:8px;align-items:center}
+
+  footer{margin:30px auto;text-align:center;color:var(--muted)}
+
+  .badge{background:linear-gradient(90deg,var(--pink1),var(--pink2));color:#fff;padding:6px 10px;border-radius:999px;font-weight:700}
+  @media(max-width:900px){.hero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<div class="overlay" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>حلويات روضة</h1>
+      <p class="muted">دوناتس وحلويات — بنك ناري</p>
+    </div>
+  </div>
+
+  <nav class="top" aria-label="التنقل">
+    <a href="#home">الرئيسية</a>
+    <a href="#offers">عروض اليوم</a>
+    <a href="#products">المنتجات</a>
+    <a href="#best">الأكثر مبيعًا</a>
+    <a href="#reviews">آراء</a>
+    <a href="#about">عنّا</a>
+    <a href="#register">تسجيل</a>
+    <a href="#map">الخريطة</a>
+    <a href="#contact">تواصل</a>
+  </nav>
+</header>
+
+<main class="container" role="main">
+
+  <!-- HOME -->
+  <section id="home" class="card">
+    <div class="hero" style="align-items:center">
+      <div class="hero-left" style="flex:1">
+        <h2>أشهى دوناتس وحلويات طازجة✨</h2>
+        <p class="muted">مرحبًا في محل روضة — نجهز حلويات طازجة يومياً باستخدام مكونات عالية الجودة.</p>
+        <div style="margin-top:12px">
+          <button class="cta" onclick="document.querySelector('#offers').scrollIntoView({behavior:'smooth'})">اطلعي على عروض اليوم</button>
+          <button class="cta" style="background:transparent;border:2px solid #fff;margin-left:8px;color:#fff" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">التشكيلة كاملة</button>
+        </div>
+      </div>
+      <div style="width:420px">
+        <img src="https://i.pinimg.com/736x/a5/68/3b/a5683bfcbe4eb00dc67d21e2e98426d8.jpg" alt="banner" style="width:100%;height:200px;object-fit:cover;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,0.08)">
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFERS -->
+  <section id="offers" class="card">
+    <h2>🎁 عروض اليوم</h2>
+    <div class="offers-grid" id="offersGrid"></div>
+  </section>
+
+  <!-- BESTSELLERS -->
+  <section id="best" class="card">
+    <h2>🔥 الأكثر مبيعًا</h2>
+    <div class="grid" id="bestsellersGrid"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="card">
+    <h2>منتجاتنا — تشكيلة واسعة</h2>
+    <div class="grid" id="productsGrid"></div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews" class="card">
+    <h2>آراء العملاء</h2>
+    <div class="reviews-grid" id="reviewsGrid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="card">
+    <h2>عن حلويات روضة</h2>
+    <p class="muted">نحن فريق شغوف بالحلويات — نعمل يوميًا على تقديم تشكيلات حديثة ومميزة، مع الحفاظ على وصفات مصرية تقليدية وطابع عصري. كل شيء طازج ومجهز بحب.</p>
+
+    <img src="https://i.pinimg.com/736x/b3/70/ed/b370eda6d9aca7cb6c3d81e79dc20f2d.jpg" alt="">
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register" class="card">
+    <h2>سجل بياناتك للتوصيل</h2>
+    <form id="regForm" onsubmit="return false">
+      <div class="row">
+        <input id="rname" placeholder="الاسم الكامل" required>
+        <input id="rphone" placeholder="رقم الموبايل" required>
+      </div>
+      <input id="rcity" placeholder="المدينة" required>
+      <textarea id="raddress" rows="3" placeholder="العنوان (شارع - منطقة - مبنى)..." required></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button id="saveProfile" onclick="saveProfile()">حفظ البيانات</button>
+        <button id="clearProfile" onclick="clearProfile()" type="button" style="background:#fff;border:1px solid #eee;color:#333">مسح</button>
+      </div>
+      <div id="profileMsg" class="muted" style="margin-top:10px"></div>
+    </form>
+  </section>
+
+  <!-- MAP -->
+  <section id="map" class="card">
+    <h2>موقعنا على الخريطة</h2>
+    <div style="border-radius:12px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,0.06);margin-top:12px">
+      <iframe loading="lazy" style="width:100%;height:420px;border:0"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3453.7930811232897!2d31.233513384877793!3d30.044419681881766!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x145840d51f280b27%3A0x6b4f74e8a4a5b4f!2sTahrir%20Square!5e0!3m2!1sar!2seg!4v1701726079946" allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="card">
+    <h2>تواصل معنا</h2>
+    <form id="contactForm" onsubmit="return false">
+      <div class="row">
+        <input id="cname" placeholder="اسمك" required>
+        <input id="cemail" placeholder="بريدك الإلكتروني" type="email" required>
+      </div>
+      <textarea id="cmsg" rows="4" placeholder="رسالتك..." required></textarea>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end">
+        <button id="sendMsg" onclick="sendMessage()">إرسال</button>
+      </div>
+    </form>
+  </section>
+
+  <footer>© 2025 حلويات روضة — Donuts & Sweets — صنع بحب في مصر</footer>
+</main>
+
+<!-- floating cart button -->
+<button class="cart-btn" id="openCartBtn" aria-label="فتح السلة" title="عرض السلة">🛒 السلة <span id="cartCount" class="cart-count">0</span></button>
+<div id="modalRoot" style="display:none"></div>
+
+<!-- optional background music (commented by default) -->
+<!--
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4b7fa42b34.mp3?filename=soft-bossa-nova-11370.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" style="position:fixed;left:20px;bottom:20px;z-index:2200;padding:10px 14px;border-radius:14px;border:none;background:linear-gradient(90deg,var(--pink1),var(--pink2));color:#fff">🔈 موسيقى</button>
+-->
+
+<script>
+/* ---------------- Data (images from Unsplash/Pexels — تعمل مباشرة) ---------------- */
+const OFFERS = [
+  {id:'o1', name:'دونتس بالتوت', old:20, price:14, img:'https://i.pinimg.com/736x/65/d3/24/65d3248e0769bcaabbd7cc3c5de67af0.jpg', discount:'30%'},
+  {id:'o2', name:'تشيز كيك ليمون', old:28, price:21, img:'https://i.pinimg.com/1200x/3d/12/09/3d12092eabfbd5a3da38932a9f44f775.jpg', discount:'25%'},
+  {id:'o3', name:'وافل شوكولاتة', old:25, price:15, img:'https://i.pinimg.com/1200x/30/a5/43/30a543a3c9b599a03e6fe0ad7ab397b4.jpg', discount:'40%'},
+];
+
+const BESTSELLERS = [
+  {id:'b1', name:'دونتس شوكولاتة', price:15, img:'https://i.pinimg.com/736x/c4/38/5e/c4385e01d567edf0543ef1fb772cf3d7.jpg'},
+  {id:'b2', name:'كب كيك فانيليا', price:12, img:'https://i.pinimg.com/736x/a7/99/54/a79954a884dda23f91291ac0cfb18986.jpg'},
+  {id:'b3', name:'تشيز كيك فراولة', price:25, img:'https://i.pinimg.com/736x/ea/30/9c/ea309c375e34e1df0b732dfc8bc3e9ee.jpg'}
+];
+
+const PRODUCTS = [
+  {id:'p1', name:'دونتس شوكولاتة', price:15, img:'https://i.pinimg.com/736x/86/61/6f/86616fb23107aec639c23ab171278373.jpg'},
+  {id:'p2', name:'دونتس فراولة', price:18, img:'https://i.pinimg.com/736x/85/0f/c4/850fc4bccedaeab9113c59cecc92c2c2.jpg'},
+  {id:'p3', name:'كب كيك فانيليا', price:12, img:'https://i.pinimg.com/736x/a7/99/54/a79954a884dda23f91291ac0cfb18986.jpg'},
+  {id:'p4', name:'تشيز كيك فراولة', price:25, img:'https://i.pinimg.com/736x/ea/30/9c/ea309c375e34e1df0b732dfc8bc3e9ee.jpg'},
+  {id:'p5', name:'كريب نوتيلا', price:22, img:'https://i.pinimg.com/736x/8c/6b/08/8c6b0822c367b23816081a25591e14ac.jpg'},
+  {id:'p6', name:'وافل بالعسل', price:20, img:'https://i.pinimg.com/736x/ff/50/4d/ff504d73853454fc4093164eeda20f11.jpg'},
+  {id:'p7', name:'بسبوسة بالمكسرات', price:18, img:'https://i.pinimg.com/736x/d4/fe/7f/d4fe7f30a21234d39ceae9b431a883a3.jpg'},
+  {id:'p8', name:'كنافة بالمانجو', price:30, img:'https://i.pinimg.com/736x/35/bb/76/35bb762a4ed05fbbd338bde85bf8b0d7.jpg'},
+  {id:'p9', name:'عصير مانجا طبيعي', price:10, img:'https://i.pinimg.com/736x/5b/2e/6e/5b2e6e6c421542cfe71bc074e48cbdcf.jpg'},
+  {id:'p10', name:'ميلك شيك شوكولاتة', price:20, img:'https://i.pinimg.com/736x/94/1b/3a/941b3a282fb9147c1f52b65a1edc9100.jpg'},
+  {id:'p11', name:'آيس كريم فانيليا', price:16, img:'https://i.pinimg.com/736x/44/3a/e5/443ae53495039cf3734c9574be006ead.jpg'},
+  {id:'p12', name:'كوكيز براوني', price:12, img:'https://i.pinimg.com/1200x/60/e2/5b/60e25b3398f6800ce9bcbc5dcd8080f9.jpg'},
+  {id:'p13', name:'تورتة شوكولاتة وسط', price:220, img:'https://i.pinimg.com/736x/c4/8d/39/c48d39556a52cbb842922d1ff30dcf26.jpg'},
+  {id:'p14', name:'ماكارون ملون (علبة 6)', price:75, img:'https://i.pinimg.com/736x/b4/76/a0/b476a060dd9cd504283f3c6642f8c2ec.jpg'},
+  {id:'p15', name:'براونيز باللوز', price:28, img:'https://i.pinimg.com/736x/4a/4e/23/4a4e23dd263826784b450cb54b876119.jpg'},
+  {id:'p16', name:'آيس كريم ميلك شيك فراولة', price:22, img:'https://i.pinimg.com/736x/ee/fe/1b/eefe1bbde93048962c4095f12c9b0dcf.jpg'},
+  {id:'p17', name:'حلاوة طحينية (قطعة)', price:8, img:'https://i.pinimg.com/736x/25/ef/59/25ef5916ebf71e8181f3fe5b0d2d2bec.jpg'},
+  {id:'p18', name:'كوكيز بالشوكولا (علبة)', price:45, img:'https://i.pinimg.com/736x/61/7b/77/617b7714abe7fe9f56d1b159d22c8c0f.jpg'},
+  {id:'p19', name:'تيراميسو صغير', price:35, img:'https://i.pinimg.com/736x/85/55/a8/8555a874b9e14a932de54a003db0f90c.jpg'}];
+
+const REVIEWS = [
+  {name:'منى', text:'ألذ دونتس جربتها في حياتي! الطعم خرافي ❤️', stars:5},
+  {name:'ياسمين', text:'التوصيل كان سريع والطعم ممتاز 😋', stars:5},
+  {name:'أحمد', text:'المكان مرتب والخدمة لطيفة 👌', stars:5},
+  {name:'سارة', text:'البسبوسة لازم تجربوها! طعم فعلاً أصيل', stars:5}
+];
+
+/* ---------------- State ---------------- */
+let cart = [];
+
+/* ------------- Rendering helpers ------------- */
+function el(tag, attrs={}, html=''){ const e=document.createElement(tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(html) e.innerHTML=html; return e; }
+
+function renderOffers(){
+  const container=document.getElementById('offersGrid'); container.innerHTML='';
+  OFFERS.forEach(o=>{
+    const d=el('div',{class:'offer'});
+    d.innerHTML = `
+      <span class="discount-badge">${o.discount}</span>
+      <img src="${o.img}" alt="${o.name}">
+      <div style="padding:12px;text-align:right">
+        <h3 style="margin:0">${o.name}</h3>
+        <p style="margin:6px 0"><span style="text-decoration:line-through;color:#888">${o.old} جنيه</span> <span style="color:var(--pink2);font-weight:800">${o.price} جنيه</span></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button onclick="addToCart('${o.name}', ${o.price})">اشتري الآن</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(d);
+  });
+}
+
+function renderGrid(list, containerId, includeQuick=false){
+  const container=document.getElementById(containerId); container.innerHTML='';
+  list.forEach(p=>{
+    const card=el('article',{class:'product'});
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="product-body">
+        <h3>${p.name}</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="price">${p.price} جنيه</div>
+          <div style="display:flex;gap:8px">
+            <button onclick="addToCart('${p.name}', ${p.price})">أضف للسلة</button>
+            ${includeQuick ? `<button onclick="quickView('${p.id}')">عرض</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderBestsellers(){ renderGrid(BESTSELLERS, 'bestsellersGrid'); }
+function renderProducts(){ renderGrid(PRODUCTS, 'productsGrid', true); }
+
+function renderReviews(){
+  const c=document.getElementById('reviewsGrid'); c.innerHTML='';
+  REVIEWS.forEach(r=>{
+    const d=el('div',{class:'review'});
+    d.innerHTML = `<p style="margin-bottom:8px">${r.text}</p><div style="display:flex;justify-content:space-between;align-items:center"><div style="color:#ffbf00">${'★'.repeat(r.stars)}</div><div class="muted">— ${r.name}</div></div>`;
+    c.appendChild(d);
+  });
+}
+
+/* ---------------- Cart logic ---------------- */
+function addToCart(name, price=0){
+  const existing = cart.find(i=>i.name===name);
+  if(existing) existing.qty++;
+  else cart.push({name,price,qty:1});
+  updateCartCount();
+  toast(`${name} تمت إضافته للسلة`);
+}
+
+function updateCartCount(){
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+function openCart(){
+  const root=document.getElementById('modalRoot'); root.style.display='block';
+  root.innerHTML = `<div class="modal-backdrop" onclick="closeModal(event)">
+    <div class="cart-modal" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0">سلة مشترياتك</h3>
+      <div id="cartItems" style="max-height:320px;overflow:auto;margin-bottom:12px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="muted">الإجمالي</div>
+        <div id="cartTotal" style="font-weight:900;color:var(--pink2)">0 جنيه</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button onclick="checkout()">تأكيد الطلب</button>
+        <button onclick="clearCart()" style="background:#fff;border:1px solid #eee;color:#333">تفريغ</button>
+      </div>
+      <div style="margin-top:10px;text-align:left"><button onclick="closeModal()" style="background:#f3f3f3;color:#333;border-radius:8px;padding:6px 10px">إغلاق</button></div>
+    </div>
+  </div>`;
+  renderCartItems();
+}
+
+function closeModal(e){ const root=document.getElementById('modalRoot'); root.style.display='none'; root.innerHTML=''; }
+
+function renderCartItems(){
+  const el=document.getElementById('cartItems'); el.innerHTML='';
+  if(cart.length===0){ el.innerHTML = '<div class="muted">السلة فارغة</div>'; document.getElementById('cartTotal').textContent='0 جنيه'; return; }
+  cart.forEach((it,idx)=>{
+    const row=document.createElement('div'); row.className='cart-row';
+    row.innerHTML = `<div style="display:flex;align-items:center"><img src="${findImageFor(it.name)}" alt="" /><div style="text-align:right;margin-right:8px"><div style="font-weight:800">${it.name}</div><div class="muted">${it.price} جنيه</div></div></div>
+    <div class="qty-controls">
+      <button onclick="changeQty(${idx}, -1)">−</button>
+      <div style="min-width:28px;text-align:center">${it.qty}</div>
+      <button onclick="changeQty(${idx}, +1)">+</button>
+      <button onclick="removeFromCart(${idx})" style="background:#fff;border:1px solid #eee;color:#333">حذف</button>
+    </div>`;
+    el.appendChild(row);
+  });
+  const total = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  document.getElementById('cartTotal').textContent = `${total} جنيه`;
+}
+
+function changeQty(idx, d){ cart[idx].qty += d; if(cart[idx].qty<=0) cart.splice(idx,1); renderCartItems(); updateCartCount(); }
+function removeFromCart(idx){ cart.splice(idx,1); renderCartItems(); updateCartCount(); }
+function clearCart(){ if(!confirm('هل تريد تفريغ السلة؟')) return; cart=[]; renderCartItems(); updateCartCount(); toast('تم تفريغ السلة'); }
+
+function checkout(){
+  if(cart.length===0){ alert('السلة فارغة'); return; }
+  const profile = JSON.parse(localStorage.getItem('dg_profile_v1')||'null');
+  if(!profile){ if(!confirm('لم تحفظ بيانات توصيل. المتابعة بدونها؟')) return; }
+  const orders = JSON.parse(localStorage.getItem('dg_orders_v1')||'[]');
+  const date = new Date().toLocaleString('ar-EG');
+  const total = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  orders.push({date,items:JSON.parse(JSON.stringify(cart)),total,profile});
+  localStorage.setItem('dg_orders_v1', JSON.stringify(orders));
+  cart = []; updateCartCount(); closeModal(); toast('✅ تم تأكيد الطلب — محفوظ محلياً');
+}
+
+/* try find product image by name */
+function findImageFor(name){
+  const lower=name.toLowerCase();
+  const candidate = PRODUCTS.find(p => p.name.toLowerCase().includes(lower) || p.name.toLowerCase().includes(lower.split(' ')[0]));
+  return candidate ? candidate.img : 'https://images.unsplash.com/photo-1559628233-2385b277ccdb?auto=format&fit=crop&w=800&q=80';
+}
+
+/* Quick view */
+function quickView(pid){
+  const p = PRODUCTS.find(x=>x.id===pid) || PRODUCTS.find(x=>x.name===pid);
+  if(!p) return alert('عنصر غير موجود');
+  const m=document.getElementById('modalRoot'); m.style.display='block';
+  m.innerHTML = `<div class="modal-backdrop" onclick="closeModal(event)">
+    <div class="cart-modal" onclick="event.stopPropagation()">
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="${p.img}" style="width:140px;height:100px;object-fit:cover;border-radius:8px" alt="">
+        <div style="flex:1;text-align:right">
+          <h3 style="margin:0">${p.name}</h3>
+          <div class="muted">${p.price} جنيه</div>
+          <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+            <button onclick="addToCart('${p.name}', ${p.price}); closeModal();">أضف للسلة</button>
+            <button onclick="closeModal()">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* Profile */
+function saveProfile(){
+  const name=document.getElementById('rname').value.trim();
+  const phone=document.getElementById('rphone').value.trim();
+  const city=document.getElementById('rcity').value.trim();
+  const address=document.getElementById('raddress').value.trim();
+  if(!name||!phone||!city||!address){ alert('من فضلك املأ كل الحقول'); return; }
+  const profile={name,phone,city,address,savedAt:new Date().toLocaleString('ar-EG')};
+  localStorage.setItem('dg_profile_v1', JSON.stringify(profile));
+  document.getElementById('profileMsg').textContent='✅ تم حفظ بياناتك محلياً';
+  toast('تم حفظ بيانات التوصيل');
+}
+function clearProfile(){ if(!confirm('مسح البيانات المخزنة؟')) return; localStorage.removeItem('dg_profile_v1'); document.getElementById('rname').value=''; document.getElementById('rphone').value=''; document.getElementById('rcity').value=''; document.getElementById('raddress').value=''; document.getElementById('profileMsg').textContent=''; }
+
+/* Contact */
+function sendMessage(){ const n=document.getElementById('cname').value.trim(); const e=document.getElementById('cemail').value.trim(); const m=document.getElementById('cmsg').value.trim(); if(!n||!e||!m){alert('املأ كل الحقول');return;} toast('📨 تم إرسال الرسالة. سنرد قريبًا'); document.getElementById('contactForm').reset(); }
+
+/* Toast */
+function toast(text){
+  const t=document.createElement('div'); t.style.position='fixed'; t.style.bottom='90px'; t.style.right='20px'; t.style.background='linear-gradient(90deg,var(--pink1),var(--pink2))'; t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.boxShadow='0 8px 30px rgba(255,77,109,0.14)'; t.style.zIndex=4000; t.textContent=text; document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .5s'; t.style.opacity='0'; setTimeout(()=>t.remove(),500)},2200);
+}
+
+/* Reveal on scroll */
+const observer = new IntersectionObserver(entries=>{ entries.forEach(entry=>{ if(entry.isIntersecting) entry.target.classList.add('visible'); }); },{threshold:0.12});
+function attachObservers(){ document.querySelectorAll('section.card, .product, .offer, .review').forEach(el=>observer.observe(el)); }
+
+/* init */
+document.getElementById('openCartBtn').addEventListener('click', openCart);
+renderOffers(); renderBestsellers(); renderProducts(); renderReviews(); attachObservers(); updateCartCount();
+/* ESC closes modal */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ const root=document.getElementById('modalRoot'); root.style.display='none'; root.innerHTML=''; } });
+</script>
+</body>
+</html>
